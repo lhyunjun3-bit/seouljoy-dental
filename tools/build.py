@@ -39,19 +39,24 @@ NAV = [('doctor', 'doctor.html', '의료진 소개'), ('clock', 'hours.html', '�
        ('pin', 'location.html', '찾아오시는 길')]
 
 
+# 상단 메뉴 (블랑쉬식: 로고 가운데 위, 메뉴 아래 한 줄, 오른쪽 알약 버튼)
+TOPNAV = [('index.html', '홈'), ('doctor.html', '병원 소개'), ('treatments.html', '진료 과목'),
+          ('hours.html', '진료 시간'), ('tour.html', '둘러보기'), ('location.html', '오시는 길')]
+
+
 def header(active):
     items = []
     treat_files = [t[0] + '.html' for t in TREATS]
-    for ic, href, label in NAV:
+    for href, label in TOPNAV:
         on = ' class="on"' if href == active or (href == 'treatments.html' and active in treat_files) else ''
         sub = ''
         if href == 'treatments.html':
             sub = '<div class="sub">' + ''.join(f'<a href="{f}.html">{n}</a>' for f, n, _ in TREATS) + '</div>'
-        items.append(f'<li><a href="{href}"{on}><i>{ICON[ic]}</i>{label}</a>{sub}</li>')
+        items.append(f'<li><a href="{href}"{on}>{label}</a>{sub}</li>')
     return f'''<header class="hd" id="top">
   <a class="hd__logo" href="index.html"><img src="img/logo-top.png" width="251" height="44" alt="서울조이치과 SEOUL JOY DENTAL CLINIC"></a>
   <nav class="hd__nav" aria-label="주요 메뉴"><ul>{''.join(items)}</ul></nav>
-  <a class="hd__cta" href="tel:{TEL}">{TEL}</a>
+  <a class="hd__cta" href="tel:{TEL}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>상담 예약</a>
   <button class="hd__menu" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span></button>
 </header>'''
 

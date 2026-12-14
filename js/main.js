@@ -20,6 +20,10 @@
     btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
   });
 
+  function onScroll() { hd.classList.toggle('scrolled', window.scrollY > 10); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
   var links = document.querySelectorAll('.hd__nav a');
   links.forEach(function (a) {
     a.addEventListener('click', function () {
