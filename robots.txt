@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lhyunjun3-bit.github.io/seouljoy-dental/sitemap.xml
