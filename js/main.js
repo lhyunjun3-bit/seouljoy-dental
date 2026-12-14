@@ -20,6 +20,17 @@
     btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
   });
 
+  // 메인 첫 화면 사진 자동 전환
+  var slides = document.querySelectorAll('.hero__bg');
+  if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var cur = 0;
+    setInterval(function () {
+      slides[cur].classList.remove('is-on');
+      cur = (cur + 1) % slides.length;
+      slides[cur].classList.add('is-on');
+    }, 5500);
+  }
+
   function onScroll() { hd.classList.toggle('scrolled', window.scrollY > 10); }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();

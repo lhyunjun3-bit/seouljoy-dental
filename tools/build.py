@@ -241,6 +241,29 @@ T = {
 }
 
 
+KINDS = {
+    'implant': [('nav-implant', '네비게이션 임플란트', 'CT·구강스캔 데이터로 미리 계획한 위치에 가이드를 따라 식립합니다.'),
+                ('imm-implant', '발치즉시 임플란트', '조건이 맞으면 발치와 동시에 식립해 치료 기간을 줄입니다.'),
+                ('implant', '뼈이식 임플란트', '부족한 잇몸뼈를 뼈이식으로 회복한 뒤 식립합니다.'),
+                ('full-implant', '전악 임플란트', '치아가 모두 없는 경우, 구강 상태를 면밀히 분석해 전체를 계획합니다.')],
+    'endo': [('endo', '신경치료 · 재신경치료', '감염된 신경조직을 제거하고 깨끗이 소독해 자연치아를 최대한 보존합니다.'),
+             ('regen-endo', '재생신경치료', '좋은 재료를 사용해 자연치아를 더 오래 보존할 수 있도록 치료합니다.')],
+}
+BAND = {'endo': 'interior-6.webp', 'cavity': 'interior-5.webp', 'implant': 'interior-7.webp', 'prosthetic': 'interior-3.webp',
+        'perio': 'interior-6.webp', 'kids': 'interior-2.webp', 'wisdom': 'interior-5.webp', 'tmj': 'interior-4.webp'}
+
+
+def kinds_html(f, name):
+    if f not in KINDS:
+        return ''
+    cards = ''.join(f'<article class="kind reveal"><img src="img/tx/{i}.webp" alt="{t}" loading="lazy"><h3>{t}</h3><p>{d}</p></article>' for i, t, d in KINDS[f])
+    return f'''<section class="sec">
+  <p class="pill reveal">• TYPES</p>
+  <h2 class="ttl reveal">{name} 종류</h2>
+  <div class="kinds kinds--{len(KINDS[f])}">{cards}</div>
+</section>'''
+
+
 def treat_page(f):
     d = T[f]
     name = d['h']
@@ -248,11 +271,16 @@ def treat_page(f):
     others = ''.join(f'<a href="{k}.html"{" class=\"on\"" if k == f else ""}>{n}</a>' for k, n, _ in TREATS)
     body = sub_hero(d['img'], d['en'], name, f'<a href="treatments.html">진료과목</a> <span>›</span> {name}') + f'''
 <nav class="tabs" aria-label="진료과목">{others}</nav>
-<section class="sec">
-  <p class="pill reveal">• {d['en']}</p>
-  <h2 class="ttl reveal">{name}</h2>
-  <p class="lead reveal">{d['lead']}</p>
+<section class="intro">
+  <div class="intro__img reveal"><img src="img/tx/{f}.webp" alt="{name} 설명 그림"></div>
+  <div class="intro__txt reveal">
+    <p class="pill">• {d['en']}</p>
+    <h2 class="ttl">{name}</h2>
+    <p>{d['lead']}</p>
+    <a class="intro__btn" href="tel:{TEL}">전화로 상담 예약</a>
+  </div>
 </section>
+{kinds_html(f, name)}
 <section class="sec sec--tint">
   <p class="pill reveal">• CHECK</p>
   <h2 class="ttl reveal">{need}</h2>
@@ -262,6 +290,10 @@ def treat_page(f):
   <p class="pill reveal">• PROCESS</p>
   <h2 class="ttl reveal">진료 과정</h2>
   <ol class="steps">{''.join(f'<li class="reveal"><span>STEP {i + 1:02d}</span><h3>{t}</h3><p>{x}</p></li>' for i, (t, x) in enumerate(d['steps']))}</ol>
+</section>
+<section class="band band--sm">
+  <img src="img/{BAND[f]}" alt="서울조이치과 진료 공간" loading="lazy">
+  <div class="band__txt reveal"><p class="band__en">SEOUL JOY DENTAL CLINIC</p><p class="band__ko">꼭 필요한 치료만,<br>원칙대로 정직하게.</p></div>
 </section>
 <section class="points">
   <div class="points__inner">
@@ -304,10 +336,15 @@ def doctor_page():
     </div>
   </div>
 </section>
-<section class="sec">
-  <p class="pill reveal">• PHILOSOPHY</p>
-  <h2 class="ttl reveal">감사하는 마음을 담아<br>원칙을 지키며 진료합니다</h2>
-  <p class="lead reveal">아무리 작은 치료라도 세심하게 준비하여, 치료를 받고 편하게 생활하실 수 있도록<br>꼭 필요한 치료만을 진행하며 과잉진료를 하지 않을 것을 약속합니다.</p>
+<section class="intro intro--doc">
+  <div class="intro__img reveal"><img src="img/doctor-stand.webp" alt="서울조이치과 대표원장 이경은"></div>
+  <div class="intro__txt reveal">
+    <p class="pill">• PHILOSOPHY</p>
+    <h2 class="ttl">감사하는 마음을 담아<br>원칙을 지키며 진료합니다</h2>
+    <p>아무리 작은 치료라도 세심하게 준비하여, 치료를 받고 편하게 생활하실 수 있도록 꼭 필요한 치료만을 진행하며 과잉진료를 하지 않을 것을 약속합니다.</p>
+  </div>
+</section>
+<section class="sec sec--tint">
   <div class="values values--plain">
     <article class="val reveal"><h3 class="val__en">01</h3><p class="val__ko">편안한 치과</p><p class="val__d">충분히 설명하고 이해하신 뒤에 시작합니다.</p></article>
     <article class="val reveal"><h3 class="val__en">02</h3><p class="val__ko">늘 곁에 있는 치과</p><p class="val__d">수요일 야간, 토·일요일에도 진료합니다.</p></article>
@@ -351,6 +388,7 @@ def hours_page():
     </table>
   </div>
   <p class="note reveal">※ 공휴일·병원 사정에 따른 변경은 전화로 확인해 주세요.</p>
+  <div class="pair reveal"><img src="img/hero.webp" alt="접수 데스크" loading="lazy"><img src="img/interior-3.webp" alt="대기 라운지" loading="lazy"></div>
 </section>
 <section class="sec sec--tint">
   <p class="pill reveal">• FOR YOU</p>
@@ -368,7 +406,7 @@ def hours_page():
 
 
 def treatments_page():
-    cards = ''.join(f'<a class="tr reveal" href="{f}.html"><span class="tr__no">{i + 1:02d}</span><h3>{n}</h3><p>{s}</p><span class="tr__more">자세히 보기 →</span></a>'
+    cards = ''.join(f'<a class="tr tr--img reveal" href="{f}.html"><span class="tr__img"><img src="img/tx/{f}.webp" alt="" loading="lazy"></span><span class="tr__no">{i + 1:02d}</span><h3>{n}</h3><p>{s}</p><span class="tr__more">자세히 보기 →</span></a>'
                     for i, (f, n, s) in enumerate(TREATS))
     body = sub_hero('interior-6.webp', 'TREATMENTS', '진료과목', '진료과목') + f'''
 <section class="sec sec--tint">
@@ -427,6 +465,7 @@ def location_page():
       <div class="way"><h3>전화</h3><p><a class="big" href="tel:{TEL}">{TEL}</a><br>팩스 032-834-2890</p></div>
     </div>
   </div>
+  <div class="pair reveal"><img src="img/interior-10.webp" alt="6층 서울조이치과 입구" loading="lazy"><img src="img/hero.webp" alt="접수 데스크" loading="lazy"></div>
 </section>
 {cta()}'''
     return page('location', '찾아오시는 길 | 서울조이치과 송도 인피니티타워 603호',
