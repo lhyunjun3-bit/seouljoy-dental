@@ -2,12 +2,18 @@
 # 사용: python tools/build.py  (사이트 폴더에서 실행)
 # - 공통 머리말(원래 사이트 로고·메뉴)과 바닥글을 모든 페이지에 씌운다
 # - 메인 본문: src/home.html / 세부 페이지 내용: 아래 T, *_page()
-import json, os, html, datetime
+import json, os, html, datetime, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://lhyunjun3-bit.github.io/seouljoy-dental/'
 TEL = '032-834-2870'
 TODAY = datetime.date.today().isoformat()
+
+
+def ver(path):
+    # 파일 내용이 바뀌면 주소(?v=)도 바뀌어 브라우저가 예전 파일을 쓰지 않게 한다
+    with open(os.path.join(ROOT, path), 'rb') as fh:
+        return path + '?v=' + hashlib.md5(fh.read()).hexdigest()[:8]
 
 TREATS = [  # (파일, 이름, 한 줄 설명)
     ('endo', '신경치료', '내 치아를 살리는 근관치료'),
@@ -21,11 +27,11 @@ TREATS = [  # (파일, 이름, 한 줄 설명)
 ]
 
 ICON = {
-    'doctor': '<svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z"/></svg>',
-    'clock': '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-    'list': '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>',
-    'eye': '<svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.6 1.5 12c1.2 2.4 5 7 10.5 7s9.3-4.6 10.5-7C21.3 9.6 17.5 5 12 5zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>',
-    'pin': '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>',
+    'doctor': '<svg width="17" height="17" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z"/></svg>',
+    'clock': '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    'list': '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>',
+    'eye': '<svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.6 1.5 12c1.2 2.4 5 7 10.5 7s9.3-4.6 10.5-7C21.3 9.6 17.5 5 12 5zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>',
+    'pin': '<svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>',
 }
 
 NAV = [('doctor', 'doctor.html', '의료진 소개'), ('clock', 'hours.html', '진료시간'),
@@ -102,7 +108,7 @@ def page(slug, title, desc, body, jsonld=(), og_title=None):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Prata&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="{ver('css/style.css')}">
 {ld}</head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -111,7 +117,7 @@ def page(slug, title, desc, body, jsonld=(), og_title=None):
 {body}
 </main>
 {FOOTER}
-<script src="js/main.js" defer></script>
+<script src="{ver('js/main.js')}" defer></script>
 </body>
 </html>
 '''
