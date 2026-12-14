@@ -1,4 +1,4 @@
-// 스크롤하면 나타나는 효과 + 모바일 메뉴 + 현재 메뉴 표시
+// 스크롤하면 나타나는 효과 + 모바일 메뉴
 (function () {
   var items = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
@@ -28,13 +28,4 @@
     });
   });
 
-  if ('IntersectionObserver' in window) {
-    var so = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        links.forEach(function (l) { l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id); });
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    document.querySelectorAll('main section[id]').forEach(function (s) { so.observe(s); });
-  }
 })();
